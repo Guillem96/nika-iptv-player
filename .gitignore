@@ -1,3 +1,6 @@
+# Auto generated JSON serializers
+*.g.dart
+
 # Miscellaneous
 *.class
 *.log

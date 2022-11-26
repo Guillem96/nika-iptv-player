@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 
-import 'settings_controller.dart';
+import '../../services/settings/settings_controller.dart';
 
 /// Displays the various settings that can be customized by the user.
-///
-/// When a user changes a setting, the SettingsController is updated and
-/// Widgets that listen to the SettingsController are rebuilt.
-class SettingsView extends StatelessWidget {
-  const SettingsView({super.key, required this.controller});
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.controller});
 
   static const routeName = '/settings';
 
@@ -15,10 +13,8 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
+    return AppScaffold(
+      includeSettings: false,
       body: Padding(
         padding: const EdgeInsets.all(16),
         // Glue the SettingsController to the theme selection DropdownButton.
