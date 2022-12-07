@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:nika_iptv_player/src/screens/category_channels_list/category_channels_list.dart';
+import 'package:nika_iptv_player/src/screens/add_provider_form/add_provider_form.dart';
+import 'package:nika_iptv_player/src/screens/channel_player/channel_player.dart';
+import 'package:nika_iptv_player/src/screens/live_categories_list/live_categories_list.dart';
 
-import 'home/home.dart';
-import 'models/live_category.dart';
+import 'screens/home/home.dart';
 import 'services/settings/settings_controller.dart';
 import 'screens/settings/settings.dart';
 
 /// The Widget that configures your application.
 class NikaIPTVPlayer extends StatelessWidget {
-  const NikaIPTVPlayer({
-    super.key,
-    required this.settingsController,
-  });
+  const NikaIPTVPlayer({super.key, required this.settingsController});
 
   final SettingsController settingsController;
 
@@ -34,30 +32,23 @@ class NikaIPTVPlayer extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('en', ''), // English, no country code
-          ],
+          supportedLocales: const [Locale('en'), Locale('es')],
           onGenerateTitle: (BuildContext context) =>
               AppLocalizations.of(context)!.appTitle,
           theme: ThemeData(),
           darkTheme: ThemeData.dark(),
           themeMode: settingsController.themeMode,
-          onGenerateRoute: (RouteSettings routeSettings) {
-            return MaterialPageRoute<void>(
-              settings: routeSettings,
-              builder: (BuildContext context) {
-                switch (routeSettings.name) {
-                  case SettingsScreen.routeName:
-                    return SettingsScreen(controller: settingsController);
-                  case CategoryChannelsListScreen.routeName:
-                    return CategoryChannelsListScreen(
-                        category: routeSettings.arguments as LiveCategory);
-                  case HomeScreen.routeName:
-                  default:
-                    return const HomeScreen();
-                }
-              },
-            );
+          routes: {
+            SettingsScreen.routeName: (context) =>
+                SettingsScreen(controller: settingsController),
+            AddProviderFormScreen.routeName: (context) =>
+                const AddProviderFormScreen(),
+            LiveCategoriesListScreen.routeName: (context) =>
+                const LiveCategoriesListScreen(),
+            ChannelPlayerScreen.routeName: (context) => ChannelPlayerScreen(
+                args: ModalRoute.of(context)!.settings.arguments
+                    as ChannelPlayerArguments),
+            HomeScreen.routeName: (context) => const HomeScreen(),
           },
         );
       },

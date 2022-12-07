@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:nika_iptv_player/src/services/settings/settings_controller.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 
-import '../../services/settings/settings_controller.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 /// Displays the various settings that can be customized by the user.
 class SettingsScreen extends StatelessWidget {
@@ -26,18 +27,18 @@ class SettingsScreen extends StatelessWidget {
           value: controller.themeMode,
           // Call the updateThemeMode method any time the user selects a theme.
           onChanged: controller.updateThemeMode,
-          items: const [
+          items: [
             DropdownMenuItem(
               value: ThemeMode.system,
-              child: Text('System Theme'),
+              child: Text(AppLocalizations.of(context)!.systemThemeName),
             ),
             DropdownMenuItem(
               value: ThemeMode.light,
-              child: Text('Light Theme'),
+              child: Text(AppLocalizations.of(context)!.lightThemeName),
             ),
             DropdownMenuItem(
               value: ThemeMode.dark,
-              child: Text('Dark Theme'),
+              child: Text(AppLocalizations.of(context)!.darkThemeName),
             )
           ],
         ),

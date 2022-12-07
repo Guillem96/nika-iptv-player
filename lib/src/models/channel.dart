@@ -6,7 +6,7 @@ class Channel {
   final int num;
 
   @JsonKey(name: 'category_id')
-  final String category;
+  final String? category;
 
   @JsonKey(name: 'tv_archive')
   final int tvArchive;
@@ -15,7 +15,7 @@ class Channel {
   final dynamic tvArchiveDuration;
 
   @JsonKey(name: 'stream_type')
-  final String streamType;
+  final String? streamType;
 
   @JsonKey(name: 'stream_id')
   final int streamId;
@@ -26,7 +26,7 @@ class Channel {
   final String? epgCode;
 
   @JsonKey(name: 'stream_icon')
-  final String logoUrl;
+  final String? logoUrl;
 
   @JsonKey(name: 'direct_source')
   final String? directSource;

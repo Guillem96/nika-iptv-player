@@ -1,6 +1,24 @@
 {
-  "appTitle": "nika_iptv_player",
+  "appTitle": "Nika IPTV Player",
   "@appTitle": {
     "description": "The title of the application"
-  }
+  },
+  "loading": "Loading",
+  "category": "Category",
+  "channel": "Channel",
+  "accept": "Accept",
+  "back": "Back",
+  "providerNameLabel": "Name",
+  "providerUrlLabel": "Base URL",
+  "providerPasswordLabel": "Password",
+  "providerUsernameLabel": "Username",
+  "providerColorLabel": "Accent color",
+  "newProviderTitle": "Add new IPTV provider",
+  "submitFormButtonText": "Submit",
+  "fieldCannotBeEmpty": "Field Cannot be empty",
+  "sureNewProvider": "Are you sure you want to create this provider?",
+  "systemThemeName": "System",
+  "darkThemeName": "Dark",
+  "lightThemeName": "Light",
+  "theme": "Theme"
 }

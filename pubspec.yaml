@@ -14,9 +14,15 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  intl: ^0.17.0
   http: ^0.13.5
   json_annotation: ^4.7.0
   shared_preferences: ^2.0.15
+  flutter_secure_storage: ^6.1.0
+  video_player: ^2.4.8
+  # better_player: ^0.0.83
+  flutter_spinkit: ^5.1.0
+  collection: ^1.16.0
 
 dev_dependencies:
   flutter_test:

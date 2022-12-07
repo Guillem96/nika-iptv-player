@@ -10,6 +10,15 @@ import 'settings_service.dart';
 class SettingsController with ChangeNotifier {
   SettingsController(this._settingsService);
 
+  static SettingsController? _instance;
+
+  // Singleton
+  static SettingsController instance([SettingsService? service]) {
+    if (_instance != null) return _instance!;
+    _instance = SettingsController(service ?? SettingsService());
+    return _instance!;
+  }
+
   // Make SettingsService a private variable so it is not used directly.
   final SettingsService _settingsService;
 
