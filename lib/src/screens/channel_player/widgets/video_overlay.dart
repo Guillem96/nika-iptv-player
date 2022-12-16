@@ -53,7 +53,7 @@ class _VideoOverlayState extends State<VideoOverlay> {
       _buttonDisappearTimer?.cancel();
     }
 
-    _buttonDisappearTimer = Timer(const Duration(milliseconds: 3000), () {
+    _buttonDisappearTimer = Timer(const Duration(seconds: 2), () {
       setState(() {
         // Hide android status bar (battery, hour, etc.)
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.leanBack);
@@ -161,25 +161,34 @@ class _VideoOverlayState extends State<VideoOverlay> {
             height: 200,
             child: Padding(
               padding: const EdgeInsets.only(left: 10, top: 20, bottom: 10),
-              child: ListView.builder(
-                itemCount: widget.channels.length,
-                scrollDirection: Axis.horizontal,
-                itemBuilder: (BuildContext context, int index) {
-                  return ChannelCard(
-                    channel: widget.channels[index],
-                    onTap: () {
-                      if (!_isButtonVisible) return;
-
-                      widget.onChannelTap(index);
-                      setState(() {
-                        _isPlaying = true;
-                        _icon = Icons.pause_circle_filled;
-                        _isButtonVisible = true;
-                        _setButtonDisappearTimer();
-                      });
-                    },
-                  );
+              child: NotificationListener<ScrollUpdateNotification>(
+                onNotification: (notification) {
+                  setState(() {
+                    _isButtonVisible = true;
+                    _setButtonDisappearTimer();
+                  });
+                  return true;
                 },
+                child: ListView.builder(
+                  itemCount: widget.channels.length,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (BuildContext context, int index) {
+                    return ChannelCard(
+                      channel: widget.channels[index],
+                      onTap: () {
+                        if (!_isButtonVisible) return;
+
+                        widget.onChannelTap(index);
+                        setState(() {
+                          _isPlaying = true;
+                          _icon = Icons.pause_circle_filled;
+                          _isButtonVisible = true;
+                          _setButtonDisappearTimer();
+                        });
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),
