@@ -6,6 +6,7 @@ import 'package:nika_iptv_player/src/services/providers_storage.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 import 'package:flutter/services.dart';
 import 'package:nika_iptv_player/src/widgets/loading.dart';
+import 'package:wakelock/wakelock.dart';
 
 class ChannelPlayerArguments {
   final int? activeChannelIdx;
@@ -33,6 +34,9 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
   void initState() {
     super.initState();
 
+    // Keep phone awake
+    Wakelock.enable();
+
     // Hide android status bar (battery, hour, etc.)
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.leanBack);
 
@@ -55,6 +59,9 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
 
   @override
   void dispose() {
+    // Back to phone sleep config
+    Wakelock.disable();
+
     // Restore android status bar
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
