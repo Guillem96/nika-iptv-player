@@ -20,6 +20,7 @@ class LiveCategoriesListScreen extends StatefulWidget {
 class LiveCategoriesState extends State<LiveCategoriesListScreen> {
   late final PlayerApiService _playerApi;
   final ProviderStorage _providerStorage = ProviderStorage();
+  late final Set<String> favorites;
 
   IPTVProvider? _provider;
   bool _isLoading = true;
@@ -32,9 +33,6 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
       if (provider == null) {
         throw Exception('Invalid state, current provider is null.');
       }
-      setState(() {
-        _provider = provider;
-      });
 
       _playerApi = PlayerApiService(
         baseUrl: provider.baseUrl,
@@ -42,10 +40,17 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
         password: provider.password,
       );
       getChannelsByCategory();
+
+      _providerStorage.getFavorites(provider).then((favs) {
+        setState(() {
+          favorites = favs;
+          _provider = provider;
+        });
+      });
     });
   }
 
-  getChannelsByCategory() async {
+  void getChannelsByCategory() async {
     final categories = await _playerApi.allCategories();
     final categoriesMap = {for (var c in categories) c.id: c.name};
 
@@ -72,7 +77,12 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
           onPressed: () {
             showSearch(
               context: context,
-              delegate: _SearchDelegate(_channelsByCategory),
+              delegate: _SearchDelegate(
+                channelsByCategory: _channelsByCategory,
+                favorites: favorites,
+                accentColor: _provider?.accentColor ?? Colors.blueAccent,
+                onFav: _onFav,
+              ),
             );
           },
           icon: const Icon(Icons.search),
@@ -80,15 +90,37 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
       ],
       body: _isLoading
           ? Loading(color: _provider?.accentColor ?? Colors.grey)
-          : _listCategories(_channelsByCategory.entries.toList()),
+          : _listCategories(
+              sortedLiveCategories(_channelsByCategory, favorites),
+              favorites,
+              _onFav,
+              _provider?.accentColor ?? Colors.blueAccent,
+            ),
     );
+  }
+
+  Future<void> _onFav(String ck) async {
+    if (favorites.contains(ck)) {
+      favorites.remove(ck);
+    } else {
+      favorites.add(ck);
+    }
+    await _providerStorage.setFavorites(_provider!, favorites);
+    setState(() {});
   }
 }
 
 class _SearchDelegate extends SearchDelegate {
   final Map<String, List<Channel>> channelsByCategory;
+  final Set<String> favorites;
+  final Color accentColor;
+  Future<void> Function(String) onFav;
 
-  _SearchDelegate(this.channelsByCategory);
+  _SearchDelegate(
+      {required this.channelsByCategory,
+      required this.favorites,
+      required this.accentColor,
+      required this.onFav});
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -116,12 +148,21 @@ class _SearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
-    final toShow = channelsByCategory.entries
-        .toList()
+    final toShow = sortedLiveCategories(channelsByCategory, favorites)
         .where((element) =>
             element.key.toLowerCase().contains(query.toLowerCase()))
         .toList();
-    return _listCategories(toShow);
+
+    return _listCategories(
+      toShow,
+      favorites,
+      (ck) {
+        onFav(ck).then((_) {
+          showResults(context);
+        });
+      },
+      accentColor,
+    );
   }
 
   @override
@@ -147,14 +188,40 @@ class _SearchDelegate extends SearchDelegate {
 }
 
 Widget _listCategories(
-    List<MapEntry<String, List<Channel>>> channelsByCategory) {
+  List<MapEntry<String, List<Channel>>> channelsByCategory,
+  Set<String> favorites,
+  Function(String) onFav,
+  Color accentColor,
+) {
   return ListView.builder(
     restorationId: 'categoriesListView',
     itemCount: channelsByCategory.length,
     scrollDirection: Axis.vertical,
     itemBuilder: (BuildContext context, int index) {
       final item = channelsByCategory[index];
-      return LiveCategoryItem(category: item.key, channels: item.value);
+      return LiveCategoryItem(
+        category: item.key,
+        channels: item.value,
+        accentColor: accentColor,
+        isFav: favorites.contains(item.key),
+        onFavPressed: () => onFav(item.key),
+      );
     },
   );
+}
+
+List<MapEntry<String, List<Channel>>> sortedLiveCategories(
+    Map<String, List<Channel>> channelsByCategory, Set<String> favorites) {
+  final entries = channelsByCategory.entries.toList();
+  entries.sort((a, b) {
+    final aFav = favorites.contains(a.key);
+    final bFav = favorites.contains(b.key);
+    if (bFav && !aFav) {
+      return 1;
+    } else if (aFav && !bFav) {
+      return -1;
+    }
+    return 0;
+  });
+  return entries;
 }

@@ -3,13 +3,26 @@ import 'package:nika_iptv_player/src/models/channel.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/channel_player.dart';
 import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/channel_card.dart';
 
-class LiveCategoryItem extends StatelessWidget {
+class LiveCategoryItem extends StatefulWidget {
   final String category;
+  bool isFav;
   final List<Channel> channels;
+  final Function() onFavPressed;
+  final Color accentColor;
 
-  const LiveCategoryItem(
-      {super.key, required this.category, required this.channels});
+  LiveCategoryItem(
+      {super.key,
+      required this.category,
+      required this.channels,
+      required this.onFavPressed,
+      required this.accentColor,
+      this.isFav = false});
 
+  @override
+  State<LiveCategoryItem> createState() => _LiveCategoryItemState();
+}
+
+class _LiveCategoryItemState extends State<LiveCategoryItem> {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -28,13 +41,14 @@ class LiveCategoryItem extends StatelessWidget {
 
   _categoryChannelsList() {
     return ListView.builder(
-      itemCount: channels.length,
+      itemCount: widget.channels.length,
       shrinkWrap: true,
       physics: const ClampingScrollPhysics(),
       scrollDirection: Axis.horizontal,
       itemBuilder: (BuildContext context, int index) {
         return ChannelCard(
-          channel: channels[index],
+          accentColor: widget.accentColor,
+          channel: widget.channels[index],
           onTap: () {
             _navigateChannelPlayer(context, index);
           },
@@ -46,7 +60,7 @@ class LiveCategoryItem extends StatelessWidget {
   _navigateChannelPlayer(BuildContext context, int index) {
     final args = ChannelPlayerArguments(
       activeChannelIdx: index,
-      channels: channels,
+      channels: widget.channels,
     );
     Navigator.of(context)
         .pushNamed(ChannelPlayerScreen.routeName, arguments: args);
@@ -57,37 +71,34 @@ class LiveCategoryItem extends StatelessWidget {
       alignment: Alignment.topLeft,
       child: Row(
         children: [
-          TextButton(
-            onPressed: () {
-              _navigateChannelPlayer(context, 0);
-            },
-            child: Row(
-              children: [
-                Text(
-                  category,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const Icon(
-                  Icons.arrow_right_rounded,
-                  color: Colors.white,
-                ),
-              ],
+          Text(
+            widget.category,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
             ),
           ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: IconButton(
+          Expanded(child: Container()),
+          Row(
+            children: [
+              IconButton(
+                onPressed: () {
+                  widget.onFavPressed();
+                  setState(() {
+                    widget.isFav = !widget.isFav;
+                  });
+                },
+                icon: const Icon(Icons.favorite),
+                color: widget.isFav ? Colors.pinkAccent : null,
+              ),
+              IconButton(
                 onPressed: () {
                   print('TODO: Redirect to TV Guide');
                 },
                 icon: const Icon(Icons.list),
               ),
-            ),
+            ],
           ),
         ],
       ),

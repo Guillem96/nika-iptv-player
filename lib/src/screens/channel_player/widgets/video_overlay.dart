@@ -12,6 +12,7 @@ class VideoOverlay extends StatefulWidget {
   final VideoPlayerController controller;
   final List<Channel> channels;
   final int activeChannelIdx;
+  final Color accentColor;
   final Future<void> Function(int) onChannelTap;
 
   const VideoOverlay({
@@ -19,6 +20,7 @@ class VideoOverlay extends StatefulWidget {
     required this.controller,
     required this.channels,
     required this.activeChannelIdx,
+    required this.accentColor,
     required this.onChannelTap,
   });
 
@@ -175,6 +177,7 @@ class _VideoOverlayState extends State<VideoOverlay> {
                   itemBuilder: (BuildContext context, int index) {
                     return ChannelCard(
                       channel: widget.channels[index],
+                      accentColor: widget.accentColor,
                       onTap: () {
                         if (!_isButtonVisible) return;
 

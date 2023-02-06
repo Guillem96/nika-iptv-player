@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:nika_iptv_player/src/screens/add_provider_form/add_provider_form.dart';
@@ -24,32 +25,37 @@ class NikaIPTVPlayer extends StatelessWidget {
     return AnimatedBuilder(
       animation: settingsController,
       builder: (BuildContext context, Widget? child) {
-        return MaterialApp(
-          restorationScopeId: 'app',
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('en'), Locale('es')],
-          onGenerateTitle: (BuildContext context) =>
-              AppLocalizations.of(context)!.appTitle,
-          theme: ThemeData(),
-          darkTheme: ThemeData.dark(),
-          themeMode: settingsController.themeMode,
-          routes: {
-            SettingsScreen.routeName: (context) =>
-                SettingsScreen(controller: settingsController),
-            AddProviderFormScreen.routeName: (context) =>
-                const AddProviderFormScreen(),
-            LiveCategoriesListScreen.routeName: (context) =>
-                const LiveCategoriesListScreen(),
-            ChannelPlayerScreen.routeName: (context) => ChannelPlayerScreen(
-                args: ModalRoute.of(context)!.settings.arguments
-                    as ChannelPlayerArguments),
-            HomeScreen.routeName: (context) => const HomeScreen(),
+        return Shortcuts(
+          shortcuts: <LogicalKeySet, Intent>{
+            LogicalKeySet(LogicalKeyboardKey.select): const ActivateIntent(),
           },
+          child: MaterialApp(
+            restorationScopeId: 'app',
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en'), Locale('es')],
+            onGenerateTitle: (BuildContext context) =>
+                AppLocalizations.of(context)!.appTitle,
+            theme: ThemeData(),
+            darkTheme: ThemeData.dark(),
+            themeMode: settingsController.themeMode,
+            routes: {
+              SettingsScreen.routeName: (context) =>
+                  SettingsScreen(controller: settingsController),
+              AddProviderFormScreen.routeName: (context) =>
+                  const AddProviderFormScreen(),
+              LiveCategoriesListScreen.routeName: (context) =>
+                  const LiveCategoriesListScreen(),
+              ChannelPlayerScreen.routeName: (context) => ChannelPlayerScreen(
+                  args: ModalRoute.of(context)!.settings.arguments
+                      as ChannelPlayerArguments),
+              HomeScreen.routeName: (context) => const HomeScreen(),
+            },
+          ),
         );
       },
     );

@@ -39,8 +39,6 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
         password: widget.provider.password);
 
     final url = _playerApi.buildStreamUrl(widget.channels[_selectedVideoIdx]);
-    _controller = VideoPlayerController.contentUri(Uri.parse(url));
-
     // const url =
     //     'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
     _initVideoController(url);
@@ -56,23 +54,29 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
   Widget build(BuildContext context) {
     return _loading
         ? Loading(color: widget.provider.accentColor)
-        : Stack(
-            children: [
-              Center(
-                child: _controller.value.isInitialized
-                    ? AspectRatio(
-                        aspectRatio: _controller.value.aspectRatio,
-                        child: VideoPlayer(_controller),
-                      )
-                    : Container(),
-              ),
-              VideoOverlay(
-                controller: _controller,
-                channels: widget.channels,
-                activeChannelIdx: widget.activeChannelIdx,
-                onChannelTap: _changeActiveChannel,
-              ),
-            ],
+        : Container(
+            width: MediaQuery.of(context).size.width,
+            height: MediaQuery.of(context).size.height,
+            color: Colors.black,
+            child: Stack(
+              children: [
+                Center(
+                  child: _controller.value.isInitialized
+                      ? AspectRatio(
+                          aspectRatio: _controller.value.aspectRatio,
+                          child: VideoPlayer(_controller),
+                        )
+                      : Container(),
+                ),
+                VideoOverlay(
+                  controller: _controller,
+                  channels: widget.channels,
+                  activeChannelIdx: widget.activeChannelIdx,
+                  accentColor: widget.provider.accentColor,
+                  onChannelTap: _changeActiveChannel,
+                ),
+              ],
+            ),
           );
   }
 
@@ -81,7 +85,9 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
       _loading = true;
     });
 
-    _controller = VideoPlayerController.network(url);
+    _controller = VideoPlayerController.contentUri(Uri.parse(url));
+    // _controller = VideoPlayerController.network(url);
+
     await _controller.initialize();
     await _controller.play();
     setState(() {
@@ -95,10 +101,10 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
     });
 
     await _controller.dispose();
-    // await _initVideoController(
-    //     'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
 
     final url = _playerApi.buildStreamUrl(widget.channels[newActiveChannel]);
+    // const url =
+    //     'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
     await _initVideoController(url);
 
     setState(() {
