@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:nika_iptv_player/src/screens/add_provider_form/add_provider_form.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/channel_player.dart';
 import 'package:nika_iptv_player/src/screens/live_categories_list/live_categories_list.dart';
+import 'package:nika_iptv_player/src/screens/live_category_channels_list/live_category_channels_list.dart';
 
 import 'screens/home/home.dart';
 import 'services/settings/settings_controller.dart';
@@ -50,6 +51,10 @@ class NikaIPTVPlayer extends StatelessWidget {
                   const AddProviderFormScreen(),
               LiveCategoriesListScreen.routeName: (context) =>
                   const LiveCategoriesListScreen(),
+              LiveCategoryChannelsListScreen.routeName: (context) =>
+                  LiveCategoryChannelsListScreen(
+                      args: ModalRoute.of(context)!.settings.arguments
+                          as LiveCategoryChannelsListArguments),
               ChannelPlayerScreen.routeName: (context) => ChannelPlayerScreen(
                   args: ModalRoute.of(context)!.settings.arguments
                       as ChannelPlayerArguments),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nika_iptv_player/src/models/channel.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/channel_player.dart';
 import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/channel_card.dart';
+import 'package:nika_iptv_player/src/screens/live_category_channels_list/live_category_channels_list.dart';
 
 class LiveCategoryItem extends StatefulWidget {
   final String category;
@@ -71,12 +72,34 @@ class _LiveCategoryItemState extends State<LiveCategoryItem> {
       alignment: Alignment.topLeft,
       child: Row(
         children: [
-          Text(
-            widget.category,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: widget.accentColor),
+            onPressed: () {
+              final args = LiveCategoryChannelsListArguments(
+                channels: widget.channels,
+                categoryName: widget.category,
+                accentColor: widget.accentColor,
+              );
+
+              Navigator.of(context).pushNamed(
+                  LiveCategoryChannelsListScreen.routeName,
+                  arguments: args);
+            },
+            child: Row(
+              children: [
+                Text(
+                  widget.category,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_right_rounded,
+                  color: Colors.white,
+                ),
+              ],
             ),
           ),
           Expanded(child: Container()),
