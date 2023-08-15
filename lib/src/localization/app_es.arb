@@ -14,6 +14,7 @@
   "providerUsernameLabel": "Nombre de usuario",
   "providerColorLabel": "Color característico",
   "newProviderTitle": "Añadir nuevo proveedor IPTV",
+  "editProviderTitle": "Editar proveedor IPTVProvider",
   "submitFormButtonText": "Aceptar",
   "fieldCannotBeEmpty": "El campo no puede estar vacio",
   "sureNewProvider": "Estas seguro que quieres crear este proveedor de IPTV?",

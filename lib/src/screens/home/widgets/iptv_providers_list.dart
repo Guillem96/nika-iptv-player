@@ -3,9 +3,14 @@ import 'package:nika_iptv_player/src/models/provider.dart';
 import 'package:nika_iptv_player/src/screens/live_categories_list/live_categories_list.dart';
 import 'package:nika_iptv_player/src/services/providers_storage.dart';
 
+import '../../add_provider_form/add_provider_form.dart';
+
 class IPTVProvidersList extends StatefulWidget {
   final List<IPTVProvider> providers;
-  const IPTVProvidersList({super.key, required this.providers});
+  final Function afterEdit;
+
+  const IPTVProvidersList(
+      {super.key, required this.providers, required this.afterEdit});
 
   @override
   State<IPTVProvidersList> createState() => _IPTVProvidersListState();
@@ -22,7 +27,7 @@ class _IPTVProvidersListState extends State<IPTVProvidersList> {
         final e = widget.providers[index];
         return ProviderCard(
           provider: e,
-          onTap: () {
+          onTap: () async {
             _providerStorage.setCurrent(e).then(
               (_) {
                 Navigator.pushReplacementNamed(
@@ -33,7 +38,18 @@ class _IPTVProvidersListState extends State<IPTVProvidersList> {
             );
           },
           onDelete: _deleteProviderAction(e),
-          onEdit: () {}, // TODO
+          onEdit: () {
+            final args = AddProviderFormEditArguments(
+              username: e.username,
+              password: e.password,
+              providerName: e.name,
+              baseUrl: e.baseUrl,
+              accentColor: e.accentColor,
+            );
+            Navigator.pushNamed(context, AddProviderFormScreen.routeName,
+                    arguments: args)
+                .then((value) => widget.afterEdit());
+          },
         );
       },
     );

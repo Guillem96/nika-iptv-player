@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nika_iptv_player/src/models/channel.dart';
-import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/channel_card.dart';
+import 'package:nika_iptv_player/src/widgets/channel_card.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 

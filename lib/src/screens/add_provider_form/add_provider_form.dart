@@ -7,9 +7,26 @@ import 'package:nika_iptv_player/src/services/providers_storage.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+class AddProviderFormEditArguments {
+  final String username;
+  final String password;
+  final String providerName;
+  final String baseUrl;
+  final Color accentColor;
+
+  AddProviderFormEditArguments(
+      {required this.username,
+      required this.password,
+      required this.providerName,
+      required this.baseUrl,
+      required this.accentColor});
+}
+
 class AddProviderFormScreen extends StatefulWidget {
-  const AddProviderFormScreen({super.key});
   static const routeName = '/add-provider';
+  final AddProviderFormEditArguments? args;
+
+  const AddProviderFormScreen({super.key, this.args});
 
   @override
   State<AddProviderFormScreen> createState() => _AddProviderFormScreenState();
@@ -19,7 +36,7 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
   static const double fontSize = 24;
   static const double verticalMargin = 20;
 
-  static const colors = [
+  static const List<Color> colors = [
     Colors.pinkAccent,
     Colors.redAccent,
     Colors.purpleAccent,
@@ -40,6 +57,21 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
   int selectedColorIdx = 0;
 
   @override
+  void initState() {
+    super.initState();
+    setState(() {
+      username = widget.args?.username ?? '';
+      password = widget.args?.password ?? '';
+      providerName = widget.args?.providerName ?? '';
+      baseUrl = widget.args?.baseUrl ?? '';
+      selectedColorIdx = colors
+          .map((e) => e.value)
+          .toList()
+          .indexOf(widget.args?.accentColor.value ?? colors[0].value);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final nameLabel = AppLocalizations.of(context)!.providerNameLabel;
     final usernameLabel = AppLocalizations.of(context)!.providerUsernameLabel;
@@ -47,9 +79,13 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
     final colorLabel = AppLocalizations.of(context)!.providerColorLabel;
     final baseUrlLabel = AppLocalizations.of(context)!.providerUrlLabel;
     final submitText = AppLocalizations.of(context)!.submitFormButtonText;
+    final isEdit = widget.args != null;
+    final subTitle = isEdit
+        ? AppLocalizations.of(context)!.editProviderTitle
+        : AppLocalizations.of(context)!.newProviderTitle;
 
     return AppScaffold(
-      subTitle: AppLocalizations.of(context)!.newProviderTitle,
+      subTitle: subTitle,
       body: _outerPadding(
         context,
         Form(
@@ -57,6 +93,8 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
           child: Column(
             children: [
               NikaTextFormField(
+                disabled: isEdit,
+                initialValue: providerName,
                 label: nameLabel,
                 onNewValue: (value) {
                   providerName = value!;
@@ -65,6 +103,7 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
               ),
               _margin(),
               NikaTextFormField(
+                initialValue: baseUrl,
                 label: baseUrlLabel,
                 onNewValue: (value) {
                   baseUrl = value!;
@@ -73,6 +112,7 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
               ),
               _margin(),
               NikaTextFormField(
+                initialValue: username,
                 label: usernameLabel,
                 onNewValue: (value) {
                   username = value!;
@@ -81,6 +121,7 @@ class _AddProviderFormScreenState extends State<AddProviderFormScreen> {
               ),
               _margin(),
               NikaTextFormField(
+                initialValue: password,
                 label: passwordLabel,
                 onNewValue: (value) {
                   password = value!;

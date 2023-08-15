@@ -37,7 +37,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      body: IPTVProvidersList(providers: providers),
+      body: IPTVProvidersList(
+        providers: providers,
+        afterEdit: _getAllProviders,
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.pushNamed(context, AddProviderFormScreen.routeName)

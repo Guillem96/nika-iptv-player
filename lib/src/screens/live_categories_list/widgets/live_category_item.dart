@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nika_iptv_player/src/models/channel.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/channel_player.dart';
-import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/channel_card.dart';
+import 'package:nika_iptv_player/src/widgets/channel_card.dart';
 import 'package:nika_iptv_player/src/screens/live_category_channels_list/live_category_channels_list.dart';
 
 class LiveCategoryItem extends StatefulWidget {

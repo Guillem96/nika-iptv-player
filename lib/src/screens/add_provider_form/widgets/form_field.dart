@@ -4,16 +4,23 @@ class NikaTextFormField extends StatelessWidget {
   final String? Function(String?)? validator;
   final void Function(String?) onNewValue;
   final String label;
+  final String? initialValue;
+  final bool disabled;
 
   const NikaTextFormField(
       {super.key,
       required this.label,
       required this.onNewValue,
-      this.validator});
+      this.initialValue,
+      this.validator,
+      this.disabled = false});
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      initialValue: initialValue,
+      readOnly: disabled,
+      enabled: !disabled,
       decoration: InputDecoration(
           labelText: label,
           enabledBorder: const OutlineInputBorder(

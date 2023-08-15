@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/container.dart';
-import 'package:flutter/src/widgets/framework.dart';
-import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/channel_card.dart';
+import 'package:nika_iptv_player/src/widgets/channel_card.dart';
 
 import '../../models/channel.dart';
 import '../../widgets/app_scaffold.dart';
@@ -28,22 +26,35 @@ class LiveCategoryChannelsListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScaffold(
       subTitle: args.categoryName,
-      body: GridView.count(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: GridView.count(
           primary: false,
-          padding: const EdgeInsets.all(10),
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
+          padding: const EdgeInsets.all(5),
           crossAxisCount: 3,
-          children: args.channels
-              .asMap()
-              .entries
-              .map((entry) => ChannelCard(
-                  channel: entry.value,
-                  onTap: () {
-                    _navigateChannelPlayer(context, entry.key);
-                  },
-                  accentColor: args.accentColor))
-              .toList()),
+          children: _channelsWidgets(context),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _channelsWidgets(BuildContext context) {
+    return args.channels
+        .asMap()
+        .entries
+        .map((entry) => _channelWidget(entry, context))
+        .toList();
+  }
+
+  Widget _channelWidget(MapEntry<int, Channel> entry, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: ChannelCard(
+        channel: entry.value,
+        onTap: () => _navigateChannelPlayer(context, entry.key),
+        accentColor: args.accentColor,
+        truncateText: false,
+      ),
     );
   }
 
@@ -52,6 +63,7 @@ class LiveCategoryChannelsListScreen extends StatelessWidget {
       activeChannelIdx: index,
       channels: args.channels,
     );
+
     Navigator.of(context)
         .pushNamed(ChannelPlayerScreen.routeName, arguments: cpargs);
   }
