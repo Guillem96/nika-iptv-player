@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:nika_iptv_player/src/models/channel.dart';
 import 'package:nika_iptv_player/src/models/provider.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/widgets/video_player.dart';
@@ -7,6 +8,8 @@ import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 import 'package:flutter/services.dart';
 import 'package:nika_iptv_player/src/widgets/loading.dart';
 import 'package:wakelock/wakelock.dart';
+
+import '../../services/ads.dart';
 
 class ChannelPlayerArguments {
   final int? activeChannelIdx;
@@ -29,6 +32,7 @@ class ChannelPlayerScreen extends StatefulWidget {
 class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
   final ProviderStorage _providerStorage = ProviderStorage();
   IPTVProvider? _provider;
+  InterstitialAd? _interstitialAd;
 
   @override
   void initState() {
@@ -54,6 +58,8 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
       setState(() {
         _provider = provider;
       });
+
+      _loadInterstitialAd();
     });
   }
 
@@ -87,18 +93,31 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
           ? const Loading(color: Colors.grey)
           : ChannelVideoPlayer(
               provider: _provider!,
-              // channels: ChannelPlayerScreen.jsonChannels
-              //     .map((e) => Channel.fromJson(e))
-              //     .toList(),
               channels: widget.args!.channels!,
               activeChannelIdx: widget.args?.activeChannelIdx ?? 0,
             ),
     );
   }
 
-  // get activeChannel => Channel.fromJson(
-  //     ChannelPlayerScreen.jsonChannels[widget.args?.activeChannelIdx ?? 0]);
-
   get activeChannel =>
       widget.args!.channels![widget.args?.activeChannelIdx ?? 0];
+
+  void _loadInterstitialAd() {
+    if (!AdHelper.isPlatformSupported()) {
+      return;
+    }
+
+    InterstitialAd.load(
+      adUnitId: AdHelper.interstitialAdUnitId,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          ad.show().then((value) => ad.dispose());
+        },
+        onAdFailedToLoad: (err) {
+          print('Failed to load an interstitial ad: ${err.message}');
+        },
+      ),
+    );
+  }
 }

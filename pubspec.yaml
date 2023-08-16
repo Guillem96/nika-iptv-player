@@ -25,6 +25,7 @@ dependencies:
   collection: ^1.16.0
   wakelock: ^0.6.2
   cached_network_image: ^3.2.3
+  google_mobile_ads: ^3.0.0
 
 dev_dependencies:
   flutter_test:
