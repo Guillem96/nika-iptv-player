@@ -37,5 +37,5 @@ output "access_key_secret" {
 }
 
 output "secret_id" {
-  value     = module.secrets_manager.secret_idnika-iptv-settings20240526135701751200000001-u6ZnKx
+  value     = module.secrets_manager.secret_id
 }

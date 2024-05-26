@@ -1,12 +1,15 @@
 {
-    "image": "devcontainer-flutter-amd64:latest",
+    "build": {"dockerfile": "dockerfile"},
     "customizations": {
         "vscode": {
             "extensions": [
                 "Dart-Code.flutter",
-                "alexisvt.flutter-snippets",
+                "4ops.terraform",
                 "streetsidesoftware.code-spell-checker"
-            ]
+            ],
+            "settings": {
+                "extensions.verifySignature": false
+            }
         }
     }
 }

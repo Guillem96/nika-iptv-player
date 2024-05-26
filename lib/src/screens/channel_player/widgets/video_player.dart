@@ -27,6 +27,7 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
   bool _loading = true;
   late int _selectedVideoIdx;
   late PlayerApiService _playerApi;
+  late bool runningInApk;
 
   @override
   void initState() {
@@ -38,9 +39,15 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
         username: widget.provider.username,
         password: widget.provider.password);
 
-    final url = _playerApi.buildStreamUrl(widget.channels[_selectedVideoIdx]);
-    // const url =
-    //     'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+    runningInApk = const String.fromEnvironment('RUNNING_APK') == 'true';
+
+    String url;
+    if (runningInApk) {
+      url = _playerApi.buildStreamUrl(widget.channels[_selectedVideoIdx]);
+    } else {
+      url =
+          'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+    }
     _initVideoController(url);
   }
 
@@ -85,8 +92,11 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
       _loading = true;
     });
 
-    _controller = VideoPlayerController.contentUri(Uri.parse(url));
-    // _controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    if (runningInApk) {
+      _controller = VideoPlayerController.contentUri(Uri.parse(url));
+    } else {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    }
 
     await _controller.initialize();
     await _controller.play();
@@ -102,9 +112,13 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
 
     await _controller.dispose();
 
-    final url = _playerApi.buildStreamUrl(widget.channels[newActiveChannel]);
-    // const url =
-    //     'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+    String url;
+    if (runningInApk) {
+      url = _playerApi.buildStreamUrl(widget.channels[newActiveChannel]);
+    } else {
+      url =
+          'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+    }
     await _initVideoController(url);
 
     setState(() {
