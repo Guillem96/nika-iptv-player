@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nika_iptv_player/src/models/channel.dart';
+import 'package:nika_iptv_player/src/models/live_category.dart';
 import 'package:nika_iptv_player/src/models/provider.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/widgets/video_player.dart';
+import 'package:nika_iptv_player/src/services/player_api.dart';
 import 'package:nika_iptv_player/src/services/providers_storage.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 import 'package:flutter/services.dart';
@@ -9,16 +11,16 @@ import 'package:nika_iptv_player/src/widgets/loading.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class ChannelPlayerArguments {
-  final int? activeChannelIdx;
-  final List<Channel>? channels;
+  final Channel channel;
+  final LiveCategory category;
 
-  ChannelPlayerArguments({this.activeChannelIdx = 0, this.channels});
+  ChannelPlayerArguments({required this.channel, required this.category});
 }
 
 class ChannelPlayerScreen extends StatefulWidget {
   static const routeName = '/channel-video-player';
 
-  final ChannelPlayerArguments? args;
+  final ChannelPlayerArguments args;
 
   const ChannelPlayerScreen({super.key, required this.args});
 
@@ -28,6 +30,10 @@ class ChannelPlayerScreen extends StatefulWidget {
 
 class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
   final ProviderStorage _providerStorage = ProviderStorage();
+  bool _isLoading = true;
+  late final PlayerApiService _playerApi;
+  late final List<Channel> _channels;
+  int _activeChannelIdx = 0;
   IPTVProvider? _provider;
 
   @override
@@ -53,6 +59,22 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
 
       setState(() {
         _provider = provider;
+      });
+
+      _playerApi = PlayerApiService(
+        baseUrl: provider.baseUrl,
+        username: provider.username,
+        password: provider.password,
+      );
+
+      _playerApi.findChannelsByCategory(widget.args.category).then((channels) {
+        setState(() {
+          _channels = channels;
+          _activeChannelIdx = channels.indexWhere((chan) {
+            return chan.streamId == widget.args.channel.streamId;
+          });
+          _isLoading = false;
+        });
       });
     });
   }
@@ -82,17 +104,16 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
   Widget build(BuildContext context) {
     return AppScaffold(
       hide: true,
-      subTitle: activeChannel.name,
-      body: _provider == null
-          ? const Loading(color: Colors.grey)
+      subTitle: _isLoading ? '' : activeChannel.name,
+      body: _isLoading
+          ? Loading(color: _provider?.accentColor ?? Colors.grey)
           : ChannelVideoPlayer(
               provider: _provider!,
-              channels: widget.args!.channels!,
-              activeChannelIdx: widget.args?.activeChannelIdx ?? 0,
+              channels: _channels,
+              activeChannelIdx: _activeChannelIdx,
             ),
     );
   }
 
-  get activeChannel =>
-      widget.args!.channels![widget.args?.activeChannelIdx ?? 0];
+  get activeChannel => _channels[_activeChannelIdx];
 }

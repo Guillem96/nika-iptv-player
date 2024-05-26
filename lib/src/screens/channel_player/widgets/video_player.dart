@@ -38,9 +38,9 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
         username: widget.provider.username,
         password: widget.provider.password);
 
-    final url = _playerApi.buildStreamUrl(widget.channels[_selectedVideoIdx]);
-    // const url =
-    //     'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+    // final url = _playerApi.buildStreamUrl(widget.channels[_selectedVideoIdx]);
+    const url =
+        'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
     _initVideoController(url);
   }
 
@@ -85,8 +85,8 @@ class _VideoPlayerState extends State<ChannelVideoPlayer> {
       _loading = true;
     });
 
-    _controller = VideoPlayerController.contentUri(Uri.parse(url));
-    // _controller = VideoPlayerController.network(url);
+    // _controller = VideoPlayerController.contentUri(Uri.parse(url));
+    _controller = VideoPlayerController.networkUrl(Uri.parse(url));
 
     await _controller.initialize();
     await _controller.play();

@@ -1,130 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:nika_iptv_player/src/models/channel.dart';
-import 'package:nika_iptv_player/src/screens/channel_player/channel_player.dart';
-import 'package:nika_iptv_player/src/widgets/channel_card.dart';
+import 'package:nika_iptv_player/src/models/live_category.dart';
 import 'package:nika_iptv_player/src/screens/live_category_channels_list/live_category_channels_list.dart';
 
 class LiveCategoryItem extends StatefulWidget {
-  final String category;
-  bool isFav;
-  final List<Channel> channels;
-  final Function() onFavPressed;
+  final LiveCategory category;
   final Color accentColor;
 
-  LiveCategoryItem(
-      {super.key,
-      required this.category,
-      required this.channels,
-      required this.onFavPressed,
-      required this.accentColor,
-      this.isFav = false});
+  const LiveCategoryItem(
+      {super.key, required this.category, required this.accentColor});
 
   @override
-  State<LiveCategoryItem> createState() => _LiveCategoryItemState();
+  State<LiveCategoryItem> createState() => _LiveCategorySimpleItemState();
 }
 
-class _LiveCategoryItemState extends State<LiveCategoryItem> {
+class _LiveCategorySimpleItemState extends State<LiveCategoryItem> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      child: Column(
-        children: [
-          _categoryLiveTitle(context),
-          SizedBox(
-            height: 130.0,
-            child: _categoryChannelsList(),
-          ),
-        ],
-      ),
-    );
-  }
+    return InkWell(
+      child: _buildContent(),
+      onTap: () {
+        final args =
+            LiveCategoryChannelsListArguments(category: widget.category);
 
-  _categoryChannelsList() {
-    return ListView.builder(
-      itemCount: widget.channels.length,
-      shrinkWrap: true,
-      physics: const ClampingScrollPhysics(),
-      scrollDirection: Axis.horizontal,
-      itemBuilder: (BuildContext context, int index) {
-        return ChannelCard(
-          accentColor: widget.accentColor,
-          channel: widget.channels[index],
-          onTap: () {
-            _navigateChannelPlayer(context, index);
-          },
-        );
+        Navigator.of(context).pushNamed(
+            LiveCategoryChannelsListScreen.routeName,
+            arguments: args);
       },
     );
   }
 
-  _navigateChannelPlayer(BuildContext context, int index) {
-    final args = ChannelPlayerArguments(
-      activeChannelIdx: index,
-      channels: widget.channels,
-    );
-    Navigator.of(context)
-        .pushNamed(ChannelPlayerScreen.routeName, arguments: args);
-  }
-
-  _categoryLiveTitle(BuildContext context) {
-    return Align(
-      alignment: Alignment.topLeft,
-      child: Row(
-        children: [
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: widget.accentColor),
-            onPressed: () {
-              final args = LiveCategoryChannelsListArguments(
-                channels: widget.channels,
-                categoryName: widget.category,
-                accentColor: widget.accentColor,
-              );
-
-              Navigator.of(context).pushNamed(
-                  LiveCategoryChannelsListScreen.routeName,
-                  arguments: args);
-            },
-            child: Row(
-              children: [
-                Text(
-                  widget.category,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const Icon(
-                  Icons.arrow_right_rounded,
-                  color: Colors.white,
-                ),
-              ],
-            ),
+  _buildContent() {
+    return Row(
+      children: [
+        Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+              color: widget.accentColor,
+              borderRadius: const BorderRadius.all(Radius.circular(8))),
+          width: 64,
+          height: 64,
+          child: const Center(
+            child: Icon(Icons.tv),
           ),
-          Expanded(child: Container()),
-          Row(
-            children: [
-              IconButton(
-                onPressed: () {
-                  widget.onFavPressed();
-                  setState(() {
-                    widget.isFav = !widget.isFav;
-                  });
-                },
-                icon: const Icon(Icons.favorite),
-                color: widget.isFav ? Colors.pinkAccent : null,
-              ),
-              IconButton(
-                onPressed: () {
-                  print('TODO: Redirect to TV Guide');
-                },
-                icon: const Icon(Icons.list),
-              ),
-            ],
+        ),
+        Expanded(
+          child: Text(
+            widget.category.name,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+        ),
+        const Icon(Icons.arrow_right),
+      ],
     );
   }
 }

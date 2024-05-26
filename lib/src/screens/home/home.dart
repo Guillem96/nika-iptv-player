@@ -22,7 +22,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void initState() {
-    _getAllProviders();
+    _providerStorage
+        .save(IPTVProvider(
+            name: 'Casa Guillem',
+            baseUrl: 'http://hi-ott.me',
+            username: '***REMOVED***',
+            password: '***REMOVED***',
+            accentColor: Colors.greenAccent))
+        .then((val) {
+      _getAllProviders();
+    });
     super.initState();
   }
 

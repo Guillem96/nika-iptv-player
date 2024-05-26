@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:nika_iptv_player/src/models/channel.dart';
+import 'package:nika_iptv_player/src/models/live_category.dart';
 import 'package:nika_iptv_player/src/models/provider.dart';
 import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/live_category_item.dart';
 import 'package:nika_iptv_player/src/services/player_api.dart';
 import 'package:nika_iptv_player/src/services/providers_storage.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
-import 'package:collection/collection.dart';
 import 'package:nika_iptv_player/src/widgets/loading.dart';
 
 class LiveCategoriesListScreen extends StatefulWidget {
@@ -19,13 +18,12 @@ class LiveCategoriesListScreen extends StatefulWidget {
 
 class LiveCategoriesState extends State<LiveCategoriesListScreen> {
   late final PlayerApiService _playerApi;
+  late final List<LiveCategory> _categories;
   final ProviderStorage _providerStorage = ProviderStorage();
   late final Set<String> favorites;
 
   IPTVProvider? _provider;
   bool _isLoading = true;
-
-  Map<String, List<Channel>> _channelsByCategory = {};
 
   static const adEvery = 10;
 
@@ -43,7 +41,7 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
         username: provider.username,
         password: provider.password,
       );
-      getChannelsByCategory();
+      getCategories();
 
       _providerStorage.getFavorites(provider).then((favs) {
         setState(() {
@@ -54,20 +52,9 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
     });
   }
 
-  void getChannelsByCategory() async {
-    final categories = await _playerApi.allCategories();
-    final categoriesMap = {for (var c in categories) c.id: c.name};
-
-    final channels = await _playerApi.allChannels();
-    final channelsByCategoryId =
-        groupBy(channels, (c) => c.category == null ? '' : c.category!);
-
+  void getCategories() async {
+    _categories = await _playerApi.allCategories();
     setState(() {
-      _channelsByCategory = {
-        for (final cid in categoriesMap.keys)
-          categoriesMap[cid]!: channelsByCategoryId[cid]!
-      };
-
       _isLoading = false;
     });
   }
@@ -82,7 +69,7 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
             showSearch(
               context: context,
               delegate: _SearchDelegate(
-                channelsByCategory: _channelsByCategory,
+                categories: _categories,
                 favorites: favorites,
                 accentColor: _provider?.accentColor ?? Colors.blueAccent,
                 onFav: _onFav,
@@ -95,9 +82,7 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
       body: (_isLoading)
           ? Loading(color: _provider?.accentColor ?? Colors.grey)
           : _listCategories(
-              sortedLiveCategories(_channelsByCategory, favorites),
-              favorites,
-              _onFav,
+              sortedLiveCategories(_categories, favorites),
               _provider?.accentColor ?? Colors.blueAccent,
             ),
     );
@@ -115,13 +100,13 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
 }
 
 class _SearchDelegate extends SearchDelegate {
-  final Map<String, List<Channel>> channelsByCategory;
+  final List<LiveCategory> categories;
   final Set<String> favorites;
   final Color accentColor;
   Future<void> Function(String) onFav;
 
   _SearchDelegate(
-      {required this.channelsByCategory,
+      {required this.categories,
       required this.favorites,
       required this.accentColor,
       required this.onFav});
@@ -152,35 +137,26 @@ class _SearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
-    final toShow = sortedLiveCategories(channelsByCategory, favorites)
+    final toShow = categories
         .where((element) =>
-            element.key.toLowerCase().contains(query.toLowerCase()))
+            element.name.toLowerCase().contains(query.toLowerCase()))
         .toList();
 
-    return _listCategories(
-      toShow,
-      favorites,
-      (ck) {
-        onFav(ck).then((_) {
-          showResults(context);
-        });
-      },
-      accentColor,
-    );
+    return _listCategories(toShow, accentColor);
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    final suggestions = channelsByCategory.keys
-        .toList()
-        .where((element) => element.toLowerCase().contains(query.toLowerCase()))
+    final suggestions = categories
+        .where((element) =>
+            element.name.toLowerCase().contains(query.toLowerCase()))
         .toList();
 
     return ListView.builder(
       itemCount: suggestions.length,
       itemBuilder: (context, index) {
         return ListTile(
-          title: Text(suggestions[index]),
+          title: Text(suggestions[index].name),
           onTap: () {
             query = suggestions[index].toString();
             showResults(context);
@@ -191,41 +167,26 @@ class _SearchDelegate extends SearchDelegate {
   }
 }
 
-Widget _listCategories(
-  List<MapEntry<String, List<Channel>>> channelsByCategory,
-  Set<String> favorites,
-  Function(String) onFav,
-  Color accentColor,
-) {
+Widget _listCategories(List<LiveCategory> categories, Color accentColor) {
   return ListView.builder(
     restorationId: 'categoriesListView',
-    itemCount: channelsByCategory.length,
+    itemCount: categories.length,
     scrollDirection: Axis.vertical,
     itemBuilder: (BuildContext context, int index) {
-      final item = channelsByCategory[index];
+      final item = categories[index];
       return LiveCategoryItem(
-        category: item.key,
-        channels: item.value,
+        category: item,
         accentColor: accentColor,
-        isFav: favorites.contains(item.key),
-        onFavPressed: () => onFav(item.key),
       );
     },
   );
 }
 
-List<MapEntry<String, List<Channel>>> sortedLiveCategories(
-    Map<String, List<Channel>> channelsByCategory, Set<String> favorites) {
-  final entries = channelsByCategory.entries.toList();
-  entries.sort((a, b) {
-    final aFav = favorites.contains(a.key);
-    final bFav = favorites.contains(b.key);
-    if (bFav && !aFav) {
-      return 1;
-    } else if (aFav && !bFav) {
-      return -1;
-    }
-    return 0;
+List<LiveCategory> sortedLiveCategories(
+    List<LiveCategory> categories, Set<String> favorites) {
+  final cats = categories.toList();
+  cats.sort((a, b) {
+    return a.name.compareTo(b.name);
   });
-  return entries;
+  return categories;
 }
