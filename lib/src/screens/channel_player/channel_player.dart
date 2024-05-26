@@ -5,6 +5,7 @@ import 'package:nika_iptv_player/src/models/provider.dart';
 import 'package:nika_iptv_player/src/screens/channel_player/widgets/video_player.dart';
 import 'package:nika_iptv_player/src/services/player_api.dart';
 import 'package:nika_iptv_player/src/services/providers_storage.dart';
+import 'package:nika_iptv_player/src/services/utils.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
 import 'package:flutter/services.dart';
 import 'package:nika_iptv_player/src/widgets/loading.dart';
@@ -52,30 +53,31 @@ class _ChannelPlayerScreenState extends State<ChannelPlayerScreen> {
       DeviceOrientation.landscapeLeft,
     ]);
 
-    _providerStorage.getCurrent().then((provider) {
-      if (provider == null) {
-        throw Exception('Invalid state. Provider cannot be null.');
-      }
-
+    _loadChannels().then((_) {
       setState(() {
-        _provider = provider;
+        _isLoading = false;
       });
+    });
+  }
 
-      _playerApi = PlayerApiService(
-        baseUrl: provider.baseUrl,
-        username: provider.username,
-        password: provider.password,
-      );
+  _loadChannels() async {
+    final provider = await _providerStorage.getCurrent();
+    if (provider == null) {
+      throw Exception('Invalid state. Provider cannot be null.');
+    }
 
-      _playerApi.findChannelsByCategory(widget.args.category).then((channels) {
-        setState(() {
-          _channels = channels;
-          _activeChannelIdx = channels.indexWhere((chan) {
-            return chan.streamId == widget.args.channel.streamId;
-          });
-          _isLoading = false;
-        });
-      });
+    setState(() {
+      _provider = provider;
+    });
+    _playerApi = PlayerApiService(
+      baseUrl: provider.baseUrl,
+      username: provider.username,
+      password: provider.password,
+    );
+    _channels = await fetchCategoryChannels(
+        _playerApi, _providerStorage, widget.args.category);
+    _activeChannelIdx = _channels.indexWhere((chan) {
+      return chan.streamId == widget.args.channel.streamId;
     });
   }
 
