@@ -25,9 +25,9 @@ class _HomeScreenState extends State<HomeScreen> {
     _providerStorage
         .save(IPTVProvider(
             name: 'Casa Guillem',
-            baseUrl: 'http://hi-ott.me',
-            username: '***REMOVED***',
-            password: '***REMOVED***',
+            baseUrl: '',
+            username: '',
+            password: '',
             accentColor: Colors.greenAccent))
         .then((val) {
       _getAllProviders();
