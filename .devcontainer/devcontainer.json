@@ -1,0 +1,12 @@
+{
+    "image": "devcontainer-flutter-amd64:latest",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "Dart-Code.flutter",
+                "alexisvt.flutter-snippets",
+                "streetsidesoftware.code-spell-checker"
+            ]
+        }
+    }
+}

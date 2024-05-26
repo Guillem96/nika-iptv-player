@@ -50,7 +50,7 @@ class NikaIPTVPlayer extends StatelessWidget {
               AddProviderFormScreen.routeName: (context) =>
                   AddProviderFormScreen(
                       args: ModalRoute.of(context)!.settings.arguments
-                          as AddProviderFormEditArguments),
+                          as AddProviderFormEditArguments?),
               LiveCategoriesListScreen.routeName: (context) =>
                   const LiveCategoriesListScreen(),
               LiveCategoryChannelsListScreen.routeName: (context) =>

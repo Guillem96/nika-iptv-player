@@ -21,5 +21,6 @@
   "systemThemeName": "System",
   "darkThemeName": "Dark",
   "lightThemeName": "Light",
-  "theme": "Theme"
+  "theme": "Theme",
+  "noProviders": "Press the + button to add a new provider"
 }

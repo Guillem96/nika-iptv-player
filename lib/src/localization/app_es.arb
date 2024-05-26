@@ -21,5 +21,6 @@
   "systemThemeName": "Sistema",
   "darkThemeName": "Oscuro",
   "lightThemeName": "Claro",
-  "theme": "Tema"
+  "theme": "Tema",
+  "noProviders": "Pulsa + para añadir un nuevo proveedor"
 }

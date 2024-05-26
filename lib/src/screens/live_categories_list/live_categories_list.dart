@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:nika_iptv_player/src/models/channel.dart';
 import 'package:nika_iptv_player/src/models/provider.dart';
 import 'package:nika_iptv_player/src/screens/live_categories_list/widgets/live_category_item.dart';
-import 'package:nika_iptv_player/src/services/ads.dart';
 import 'package:nika_iptv_player/src/services/player_api.dart';
 import 'package:nika_iptv_player/src/services/providers_storage.dart';
 import 'package:nika_iptv_player/src/widgets/app_scaffold.dart';
@@ -23,11 +21,9 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
   late final PlayerApiService _playerApi;
   final ProviderStorage _providerStorage = ProviderStorage();
   late final Set<String> favorites;
-  List<BannerAd?> _bannerAds = [];
 
   IPTVProvider? _provider;
   bool _isLoading = true;
-  bool _adsLoading = false;
 
   Map<String, List<Channel>> _channelsByCategory = {};
 
@@ -66,8 +62,6 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
     final channelsByCategoryId =
         groupBy(channels, (c) => c.category == null ? '' : c.category!);
 
-    generateAds(categories.length);
-
     setState(() {
       _channelsByCategory = {
         for (final cid in categoriesMap.keys)
@@ -76,42 +70,6 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
 
       _isLoading = false;
     });
-  }
-
-  void generateAds(int nCategories) {
-    if (!AdHelper.isPlatformSupported()) {
-      return;
-    }
-
-    final nAds = (nCategories / adEvery).ceil();
-    final List<BannerAd?> bannerAds = List.filled(nAds, null);
-
-    Iterable<int>.generate(nAds).map((i) {
-      return BannerAd(
-        adUnitId: AdHelper.bannerAdUnitId,
-        request: const AdRequest(),
-        size: AdSize.banner,
-        listener: BannerAdListener(
-          onAdLoaded: (ad) {
-            setState(() {
-              bannerAds[i] = ad as BannerAd;
-            });
-          },
-          onAdFailedToLoad: (ad, err) {
-            print('Failed to load a banner ad: ${err.message}');
-            ad.dispose();
-          },
-        ),
-      ).load();
-    });
-  }
-
-  @override
-  void dispose() {
-    for (var ad in _bannerAds) {
-      ad?.dispose();
-    }
-    super.dispose();
   }
 
   @override
@@ -128,23 +86,19 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
                 favorites: favorites,
                 accentColor: _provider?.accentColor ?? Colors.blueAccent,
                 onFav: _onFav,
-                bannerAds: _bannerAds,
-                adEvery: adEvery,
               ),
             );
           },
           icon: const Icon(Icons.search),
         ),
       ],
-      body: (_isLoading || _adsLoading)
+      body: (_isLoading)
           ? Loading(color: _provider?.accentColor ?? Colors.grey)
           : _listCategories(
               sortedLiveCategories(_channelsByCategory, favorites),
               favorites,
               _onFav,
               _provider?.accentColor ?? Colors.blueAccent,
-              _bannerAds,
-              adEvery,
             ),
     );
   }
@@ -165,16 +119,12 @@ class _SearchDelegate extends SearchDelegate {
   final Set<String> favorites;
   final Color accentColor;
   Future<void> Function(String) onFav;
-  final List<BannerAd?> bannerAds;
-  final int adEvery;
 
   _SearchDelegate(
       {required this.channelsByCategory,
       required this.favorites,
       required this.accentColor,
-      required this.onFav,
-      this.bannerAds = const [],
-      this.adEvery = 5});
+      required this.onFav});
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -216,8 +166,6 @@ class _SearchDelegate extends SearchDelegate {
         });
       },
       accentColor,
-      bannerAds,
-      adEvery,
     );
   }
 
@@ -248,8 +196,6 @@ Widget _listCategories(
   Set<String> favorites,
   Function(String) onFav,
   Color accentColor,
-  List<BannerAd?> bannerAds,
-  int adEvery,
 ) {
   return ListView.builder(
     restorationId: 'categoriesListView',
@@ -257,32 +203,13 @@ Widget _listCategories(
     scrollDirection: Axis.vertical,
     itemBuilder: (BuildContext context, int index) {
       final item = channelsByCategory[index];
-      final liveCategoryWidget = LiveCategoryItem(
+      return LiveCategoryItem(
         category: item.key,
         channels: item.value,
         accentColor: accentColor,
         isFav: favorites.contains(item.key),
         onFavPressed: () => onFav(item.key),
       );
-
-      final adIdx = (index / adEvery).ceil();
-      if (index % adEvery == 0 &&
-          adIdx < bannerAds.length &&
-          bannerAds[adIdx] != null) {
-        final bannerAd = bannerAds[adIdx];
-        return Column(
-          children: [
-            liveCategoryWidget,
-            SizedBox(
-              width: bannerAd!.size.width.toDouble(),
-              height: bannerAd.size.height.toDouble(),
-              child: AdWidget(ad: bannerAd),
-            )
-          ],
-        );
-      }
-
-      return liveCategoryWidget;
     },
   );
 }
