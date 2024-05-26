@@ -68,17 +68,23 @@ class ProviderStorage {
     );
   }
 
-  Future<Set<String>> getFavorites(IPTVProvider current) async {
+  Future<Set<int>> getFavorites(IPTVProvider current) async {
     final prefs = await SharedPreferences.getInstance();
     final favoritesList =
-        prefs.getStringList('${_composeKey(current.name)}_favorites');
+        prefs.getStringList('${_composeKey(current.name)}_favorites')?.map((o) {
+      return int.parse(o);
+    });
     return favoritesList == null ? {} : Set.from(favoritesList);
   }
 
-  Future<void> setFavorites(IPTVProvider current, Set<String> favorites) async {
+  Future<void> setFavorites(IPTVProvider current, Set<int> favorites) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-        '${_composeKey(current.name)}_favorites', favorites.toList());
+      '${_composeKey(current.name)}_favorites',
+      favorites.map((o) {
+        return o.toString();
+      }).toList(),
+    );
   }
 
   String _composeKey(String name) {

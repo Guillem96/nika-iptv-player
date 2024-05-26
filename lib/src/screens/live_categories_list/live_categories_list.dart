@@ -20,12 +20,9 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
   late final PlayerApiService _playerApi;
   late final List<LiveCategory> _categories;
   final ProviderStorage _providerStorage = ProviderStorage();
-  late final Set<String> favorites;
 
   IPTVProvider? _provider;
   bool _isLoading = true;
-
-  static const adEvery = 10;
 
   @override
   void initState() {
@@ -36,19 +33,16 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
         throw Exception('Invalid state, current provider is null.');
       }
 
+      setState(() {
+        _provider = provider;
+      });
+
       _playerApi = PlayerApiService(
         baseUrl: provider.baseUrl,
         username: provider.username,
         password: provider.password,
       );
       getCategories();
-
-      _providerStorage.getFavorites(provider).then((favs) {
-        setState(() {
-          favorites = favs;
-          _provider = provider;
-        });
-      });
     });
   }
 
@@ -70,9 +64,7 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
               context: context,
               delegate: _SearchDelegate(
                 categories: _categories,
-                favorites: favorites,
                 accentColor: _provider?.accentColor ?? Colors.blueAccent,
-                onFav: _onFav,
               ),
             );
           },
@@ -82,34 +74,18 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
       body: (_isLoading)
           ? Loading(color: _provider?.accentColor ?? Colors.grey)
           : _listCategories(
-              sortedLiveCategories(_categories, favorites),
-              _provider?.accentColor ?? Colors.blueAccent,
+              sortedLiveCategories(_categories),
+              _provider?.accentColor ?? Colors.grey,
             ),
     );
-  }
-
-  Future<void> _onFav(String ck) async {
-    if (favorites.contains(ck)) {
-      favorites.remove(ck);
-    } else {
-      favorites.add(ck);
-    }
-    await _providerStorage.setFavorites(_provider!, favorites);
-    setState(() {});
   }
 }
 
 class _SearchDelegate extends SearchDelegate {
   final List<LiveCategory> categories;
-  final Set<String> favorites;
   final Color accentColor;
-  Future<void> Function(String) onFav;
 
-  _SearchDelegate(
-      {required this.categories,
-      required this.favorites,
-      required this.accentColor,
-      required this.onFav});
+  _SearchDelegate({required this.categories, required this.accentColor});
 
   @override
   List<Widget>? buildActions(BuildContext context) {
@@ -170,10 +146,17 @@ class _SearchDelegate extends SearchDelegate {
 Widget _listCategories(List<LiveCategory> categories, Color accentColor) {
   return ListView.builder(
     restorationId: 'categoriesListView',
-    itemCount: categories.length,
+    itemCount: categories.length + 1,
     scrollDirection: Axis.vertical,
     itemBuilder: (BuildContext context, int index) {
-      final item = categories[index];
+      if (index == 0) {
+        return LiveCategoryItem(
+          category: LiveCategory(id: 'fav', name: 'Favorites', parentId: -1),
+          accentColor: accentColor,
+          isFavoriteSpecial: true,
+        );
+      }
+      final item = categories[index - 1];
       return LiveCategoryItem(
         category: item,
         accentColor: accentColor,
@@ -182,8 +165,7 @@ Widget _listCategories(List<LiveCategory> categories, Color accentColor) {
   );
 }
 
-List<LiveCategory> sortedLiveCategories(
-    List<LiveCategory> categories, Set<String> favorites) {
+List<LiveCategory> sortedLiveCategories(List<LiveCategory> categories) {
   final cats = categories.toList();
   cats.sort((a, b) {
     return a.name.compareTo(b.name);

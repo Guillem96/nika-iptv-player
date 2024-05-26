@@ -1,6 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:nika_iptv_player/src/widgets/channel_logo.dart';
 import './../models/channel.dart';
 
 class ChannelCard extends StatefulWidget {
@@ -52,46 +51,11 @@ class _ChannelCardState extends State<ChannelCard> {
           focusColor: widget.accentColor.withAlpha(200),
           borderRadius: BorderRadius.circular(borderRadius),
           onTap: widget.onTap,
-          child: SizedBox(
-            height: 26,
-            child: _thumbnailImage(),
+          child: ChannelLogo(
+            channel: widget.channel,
+            accentColor: widget.accentColor,
           ),
         ),
-      ),
-    );
-  }
-
-  _thumbnailImage() {
-    return CachedNetworkImage(
-      imageUrl: widget.channel.logoUrl!,
-      placeholder: (context, url) => _placeholderImage(),
-      errorWidget: (context, url, error) => _errorImage(),
-    );
-  }
-
-  _placeholderImage() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey.withAlpha(100),
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
-      child: Center(
-        child: SpinKitFadingCube(
-          color: widget.accentColor,
-          size: 25,
-        ),
-      ),
-    );
-  }
-
-  _errorImage() {
-    return Container(
-      decoration: BoxDecoration(
-        color: widget.accentColor,
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
-      child: const Center(
-        child: Icon(Icons.tv),
       ),
     );
   }
