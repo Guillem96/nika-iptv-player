@@ -45,3 +45,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Terraform
+.terraform/
+.terraform.tfstate.lock.info
+infrastructure/config.json
+infrastructure/terraform.tfstate*
+.env
