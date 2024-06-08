@@ -126,42 +126,29 @@ class ChannelSimpleItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-        onTap: () {
-          _navigateChannelPlayer(context);
+    return ListTile(
+      onTap: () {
+        _navigateChannelPlayer(context);
+      },
+      onLongPress: () {
+        onFavTap();
+      },
+      leading: ChannelLogo(
+        channel: channel,
+        accentColor: accentColor,
+        iconHeight: 48,
+      ),
+      title: Text(
+        channel.name,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: IconButton(
+        onPressed: () {
+          onFavTap();
         },
-        child: _buildContent());
-  }
-
-  Padding _buildContent() {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Row(
-        children: [
-          ChannelLogo(
-            channel: channel,
-            accentColor: accentColor,
-            iconHeight: 48,
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(
-                channel.name,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          IconButton(
-            onPressed: () {
-              onFavTap();
-            },
-            icon: const Icon(Icons.favorite),
-            color: isFav ? Colors.redAccent : Colors.grey,
-          )
-        ],
+        icon: const Icon(Icons.favorite),
+        color: isFav ? Colors.redAccent : Colors.grey,
       ),
     );
   }

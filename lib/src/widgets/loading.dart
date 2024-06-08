@@ -9,23 +9,20 @@ class Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.grey[850],
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SpinKitChasingDots(
-            color: color,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SpinKitChasingDots(
+          color: color,
+        ),
+        Padding(
+          padding: const EdgeInsets.all(40),
+          child: Text(
+            '${AppLocalizations.of(context)!.loading}...',
+            style: const TextStyle(fontSize: 20),
           ),
-          Padding(
-            padding: const EdgeInsets.all(40),
-            child: Text(
-              '${AppLocalizations.of(context)!.loading}...',
-              style: const TextStyle(fontSize: 20),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

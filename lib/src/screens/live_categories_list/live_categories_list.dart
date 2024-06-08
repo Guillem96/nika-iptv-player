@@ -76,6 +76,7 @@ class LiveCategoriesState extends State<LiveCategoriesListScreen> {
           : _listCategories(
               sortedLiveCategories(_categories),
               _provider?.accentColor ?? Colors.grey,
+              false,
             ),
     );
   }
@@ -117,8 +118,7 @@ class _SearchDelegate extends SearchDelegate {
         .where((element) =>
             element.name.toLowerCase().contains(query.toLowerCase()))
         .toList();
-
-    return _listCategories(toShow, accentColor);
+    return _listCategories(toShow, accentColor, true);
   }
 
   @override
@@ -134,7 +134,7 @@ class _SearchDelegate extends SearchDelegate {
         return ListTile(
           title: Text(suggestions[index].name),
           onTap: () {
-            query = suggestions[index].toString();
+            query = suggestions[index].name.toString();
             showResults(context);
           },
         );
@@ -143,20 +143,21 @@ class _SearchDelegate extends SearchDelegate {
   }
 }
 
-Widget _listCategories(List<LiveCategory> categories, Color accentColor) {
+Widget _listCategories(
+    List<LiveCategory> categories, Color accentColor, bool isSearch) {
   return ListView.builder(
     restorationId: 'categoriesListView',
-    itemCount: categories.length + 1,
+    itemCount: categories.length + (isSearch ? 0 : 1),
     scrollDirection: Axis.vertical,
     itemBuilder: (BuildContext context, int index) {
-      if (index == 0) {
+      if (index == 0 && !isSearch) {
         return LiveCategoryItem(
           category: LiveCategory(id: 'fav', name: 'Favorites', parentId: -1),
           accentColor: accentColor,
           isFavoriteSpecial: true,
         );
       }
-      final item = categories[index - 1];
+      final item = categories[index - (isSearch ? 0 : 1)];
       return LiveCategoryItem(
         category: item,
         accentColor: accentColor,

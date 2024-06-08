@@ -30,6 +30,8 @@ class ChannelLogo extends StatelessWidget {
   _thumbnailImage() {
     return CachedNetworkImage(
       imageUrl: channel.logoUrl!,
+      height: iconHeight,
+      width: iconHeight * 1.77,
       placeholder: (context, url) => _placeholderImage(),
       errorWidget: (context, url, error) => _errorImage(),
     );
